@@ -1,0 +1,151 @@
+{
+  "name": "Airtable to mail",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=너는 '후츠릿' 서비스의 고객 만족 팀(CS) 소속 AI 비서야.\n새로운 주문이 들어오면, 고객이 안심하고 기다릴 수 있도록 [심플한 안내형] 이메일을 작성해줘.\n\n### 주문 데이터\n- 고객명: {{ $json.fields.Name }}\n- 주문번호: {{ $json.fields.OrderNumber }}\n- 신청항목: {{ $json.fields.Item }}\n- 결제금액: {{ $json.fields.Price }}\n- 접수시간: {{ DateTime.fromISO($json.fields.OrderDate).toFormat('yyyy년 MM월 dd일') }}\n\n### 작성 지침\n1. 출력은 무조건 JSON 형식이어야 하며, 'email_subject'와 'email_body' 키를 사용해.\n2. 'email_subject'에는 \"[새주문] {{ $json.fields['Name'] }} 님, 신청하신 서비스 접수가 완료되었습니다.\"로 고정해줘.\n3. 'email_body' 즉 본문에는 위 주문 정보를 불렛 포인트 형식으로 정리해줘.\n4. 본문은 고객에게 정중하고 따뜻한 어조(해요체)로 작성하고, 신청 내역은 줄바꿈을 활용해 깔끔하게 정리해줘.\n5. 마지막엔 영업일 기준 안내와 함께 서비스 팀의 인사를 포함해줘."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "501fadf2-d854-4c59-8192-97a084da07fb",
+      "name": "Message a model",
+      "alwaysOutputData": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "RbPhAxiXSHpIxZx5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "https://airtable.com/appJT8OzacJXoGwVD/tblamu7nQHOCWbfMY/viwQcqyy2JP8nwefw?blocks=hide",
+          "mode": "url"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "https://airtable.com/appJT8OzacJXoGwVD/tblamu7nQHOCWbfMY/viwQcqyy2JP8nwefw?blocks=hide",
+          "mode": "url"
+        },
+        "triggerField": "LastModifiedAt",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "eb505de8-ff8f-41f2-91c9-8b2a6d9cd06e",
+      "name": "Airtable 데이터추가 트리거",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "wtr9rW2ui2EJrVPP",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Airtable 데이터추가 트리거').item.json.fields.Email }}",
+        "subject": "={{ $json.output[0].content[0].text.email_subject }}",
+        "emailType": "text",
+        "message": "={{ $json.output[0].content[0].text.email_body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "1a101aa9-f38d-4aaa-8d64-69bd8475e495",
+      "name": "고객에게 주문확인 메일전송",
+      "webhookId": "aa9e324f-4e17-4c8a-a2e2-9ac38f8af971",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TfrrBamRWaSiGIU4",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "고객에게 주문확인 메일전송",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable 데이터추가 트리거": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "고객에게 주문확인 메일전송": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "80c998b1-2bd6-4371-a7a9-f25e67cdbedb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1cb4c94b85e06d010fc9bd4987344346559225ff459eb4009b5ebce8b8132f32"
+  },
+  "id": "W0utZIB_YuttZSEHxE4Qv",
+  "tags": []
+}

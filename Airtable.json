@@ -1,0 +1,148 @@
+{
+  "name": "Airtable",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Room",
+        "formDescription": "What room do you like?",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your name",
+              "placeholder": "이름이 뭐야?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "어떤 집을 좋아하세요?",
+              "fieldType": "checkbox",
+              "defaultValue": "디럭스룸",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "싱글룸"
+                  },
+                  {
+                    "option": "디럭스룸"
+                  },
+                  {
+                    "option": "스위트룸"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7e824ba3-a218-43a5-9e62-4a1cb46b8356",
+      "name": "On form submission",
+      "webhookId": "c0978f88-b5dc-401e-8301-93e591036f3f",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appJT8OzacJXoGwVD",
+          "mode": "list",
+          "cachedResultName": "Test n8n-airtable",
+          "cachedResultUrl": "https://airtable.com/appJT8OzacJXoGwVD"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblvQx7ceE7Hfacg6",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/appJT8OzacJXoGwVD/tblvQx7ceE7Hfacg6"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json['Your name'] }}",
+            "Room": "={{ $json['어떤 집을 좋아하세요?'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Room",
+              "displayName": "Room",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8c49b6b7-4bbc-44dc-b4a7-bff55e7d4b47",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "wtr9rW2ui2EJrVPP",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Seoul",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "45287f3b-9d00-4818-995c-b281f67ddef3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1cb4c94b85e06d010fc9bd4987344346559225ff459eb4009b5ebce8b8132f32"
+  },
+  "id": "KTWwxnCJyTsJ7-fEgRKhb",
+  "tags": []
+}
