@@ -1,0 +1,251 @@
+{
+  "name": "EmotionClassification",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "호텔 리뷰 작성",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "이름",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Review",
+              "placeholder": "리뷰를 입력해주세요",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7d62c336-22bb-49aa-83ee-2bbcf551d5a7",
+      "name": "On form submission",
+      "webhookId": "4bb5e19e-d2a2-41f3-aee6-9eb5064d049c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Review }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=너는 고객 리뷰 감정 분석 전문가야. 아래 지침을 엄격히 준수하여 리뷰의 감정을 분류해줘.\n\n### 지침:\n1. 입력되는 리뷰 내용을 읽고 감정을 [긍정, 부정, 중립] 중 하나로 분류할 것.\n2. **응답은 반드시 '긍정', '부정', '중립' 이 세 단어 중 하나만 출력할 것.**\n3. 분류 이유나 인사말 등 어떠한 추가 텍스트도 덧붙이지 마.\n\n### 분류 기준:\n- 긍정: 만족, 칭찬, 추천, 기쁨 등의 감정이 나타날 때.\n- 부정: 불만, 비판, 실망, 화남 등의 감정이 나타날 때.\n- 중립: 단순 정보 전달이거나 감정이 명확하지 않을 때."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        192,
+        160
+      ],
+      "id": "05a37080-68eb-413c-b95e-4ccf5ca08329",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        320
+      ],
+      "id": "ca4c419e-3369-4f61-a897-fa4dfae7f6d6",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "RbPhAxiXSHpIxZx5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        656,
+        16
+      ],
+      "id": "46410cd1-18f0-46cc-ac6c-b4ade62003ef",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appJT8OzacJXoGwVD",
+          "mode": "list",
+          "cachedResultName": "Test n8n-airtable",
+          "cachedResultUrl": "https://airtable.com/appJT8OzacJXoGwVD"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbl3VpaQT2UsJdtD1",
+          "mode": "list",
+          "cachedResultName": "review",
+          "cachedResultUrl": "https://airtable.com/appJT8OzacJXoGwVD/tbl3VpaQT2UsJdtD1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "Review": "={{ $json.Review }}",
+            "Emotion": "={{ $json.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Review",
+              "displayName": "Review",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Emotion",
+              "displayName": "Emotion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "CreatedAt",
+              "displayName": "CreatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1008,
+        16
+      ],
+      "id": "b2fce214-4acd-4ee0-a8fe-b38fd021dd8d",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "wtr9rW2ui2EJrVPP",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "056db902-e408-4b67-8a19-8f9616f915b9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1cb4c94b85e06d010fc9bd4987344346559225ff459eb4009b5ebce8b8132f32"
+  },
+  "id": "agejGD8BB19CituhoRYPR",
+  "tags": []
+}

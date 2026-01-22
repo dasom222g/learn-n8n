@@ -1,0 +1,133 @@
+{
+  "name": "OllmaTest",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e7f7e80c-5588-4ad1-af37-2f429ab1c531",
+      "name": "When chat message received",
+      "webhookId": "f2efa487-c770-4962-96ce-03f55c9e22cb"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "exaone3.5:2.4b",
+          "mode": "list",
+          "cachedResultName": "exaone3.5:2.4b"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.chatInput }}"
+            }
+          ]
+        },
+        "options": {
+          "system": "너는 고객 리뷰 분석 전문가야. 아래 지침을 엄격히 준수하여 리뷰의 감정을 분류해줘.\n\n### 지침:\n1. 입력되는 리뷰 내용을 읽고 감정을 [긍정, 부정, 중립] 중 하나로 분류할 것.\n2. **응답은 반드시 '긍정', '부정', '중립' 이 세 단어 중 하나만 출력할 것.**\n3. 분류 이유나 인사말 등 어떠한 추가 텍스트도 덧붙이지 마.\n\n### 분류 기준:\n- 긍정: 만족, 칭찬, 추천, 기쁨 등의 감정이 나타날 때.\n- 부정: 불만, 비판, 실망, 화남 등의 감정이 나타날 때.\n- 중립: 단순 정보 전달이거나 감정이 명확하지 않을 때.",
+          "format": "json"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "261d4d41-1306-46ba-b7a1-7d6aa8c256b2",
+      "name": "Message a model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "WvqvLAQkll0ZMSh7",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "너는 고객 리뷰 분석 전문가야. 아래 지침을 엄격히 준수하여 리뷰의 감정을 분류해줘.\n\n### 지침:\n1. 입력되는 리뷰 내용을 읽고 감정을 [긍정, 부정, 중립] 중 하나로 분류할 것.\n2. **응답은 반드시 '긍정', '부정', '중립' 이 세 단어 중 하나만 출력할 것.**\n3. 분류 이유나 인사말 등 어떠한 추가 텍스트도 덧붙이지 마.\n\n### 분류 기준:\n- 긍정: 만족, 칭찬, 추천, 기쁨 등의 감정이 나타날 때.\n- 부정: 불만, 비판, 실망, 화남 등의 감정이 나타날 때.\n- 중립: 단순 정보 전달이거나 감정이 명확하지 않을 때."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        256,
+        -16
+      ],
+      "id": "4c7d6053-45ca-44e8-9c04-0911cbc9c89b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "exaone3.5:2.4b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        256,
+        208
+      ],
+      "id": "ff90ac9c-4eca-496a-bb4e-b8fcdbde2075",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "WvqvLAQkll0ZMSh7",
+          "name": "Ollama account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        []
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "02cb552f-135a-4834-b970-aa87a090c512",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1cb4c94b85e06d010fc9bd4987344346559225ff459eb4009b5ebce8b8132f32"
+  },
+  "id": "nhgfO-WjtC7V-j65LkBUA",
+  "tags": []
+}
