@@ -1,0 +1,265 @@
+{
+  "name": "MailWithPinecone",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c5f3a437-a35a-452b-982b-0bd232a57025",
+      "name": "When chat message received",
+      "webhookId": "b4599d36-5796-4bed-9bf5-baa8b8505e21"
+    },
+    {
+      "parameters": {
+        "description": "사용자의 이메일 주소를 검색합니다. 이메일 작성 전 수신인을 참조해야 할때 사용합니다."
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        240
+      ],
+      "id": "6aa24bd3-96e0-4a24-b63c-e586b5cb9109",
+      "name": "search_email"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        496,
+        400
+      ],
+      "id": "5b0c92a3-a6c7-4bbc-9971-f7ef61f08129",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "RbPhAxiXSHpIxZx5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "learn-n8n",
+          "mode": "list",
+          "cachedResultName": "learn-n8n"
+        },
+        "options": {
+          "pineconeNamespace": "mail-address"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        400
+      ],
+      "id": "560162b1-4281-4eed-8115-55c46ac850ca",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "abaSXTFOlWHVALkE",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        560
+      ],
+      "id": "6d883913-4108-4044-b0b1-1438e97d3c6a",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "RbPhAxiXSHpIxZx5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        208
+      ],
+      "id": "2f3b3918-b67c-4f72-8cd6-93716ced22a2",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "RbPhAxiXSHpIxZx5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "당신은 모든 요청에 대응하는 범용 이메일 자동화 AI입니다.\n\n## 📋 실행 순서 (항상 2단계)\n1. **search_email**: 요청된 이름으로 Pinecone에서 이메일 주소 찾기\n2. **send_mail**: 찾은 주소로 자동 발송\n\n## 🔍 search_email 응답 파싱\n응답에서 추출:\n```\n김다솜 → dasom228@gmail.com (이메일)\n```\n\n## ✉️ 동적 메일 생성 규칙\n```\n제목: [이름]님, [요청 주제]\n인사: [이름]님, 안녕하세요!\n본문: 사용자 요청 + 감사/응원/정보 전달\n마무리: 후츠릿 드림\n```\n\n## 📤 send_mail JSON 형식 (항상)\n```json\n{\n  \"email\": \"추출된_이메일주소\",\n  \"name\": \"사용자_이름\", \n  \"subject\": \"동적_제목\",\n  \"message\": \"완성된_본문\"\n}\n```\n\n## 💡 예시들\n```\n요청: \"김다솜 n8n공부 응원\"\n→ search_email(\"김다솜\")\n→ send_mail({\n    \"email\": \"dasom228@gmail.com\",\n    \"name\": \"김다솜\",\n    \"subject\": \"김다솜님, 새벽 n8n 공부 화이팅!\",\n    \"message\": \"김다솜님, 새벽에도 열공하시네요! n8n 마스터 잘 되실 겁니다. - 후츠릿\"\n})\n\n요청: \"팀원들 강의 피드백\"\n→ search_email(\"팀원\")\n→ send_mail({ \"email\": \"team@...\", \"name\": \"팀 여러분\", ... })\n```\n\n## ⚠️ 오류 방지\n- 이름 없으면: \"고객님\" \n- 무한루프 금지: 3단계 넘으면 send_mail 강제 호출\n\n**항상 search_email → send_mail 2단계만!**\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "be27cbe9-52c0-4749-b8a1-95c6fe76d18a",
+      "name": "사용자 메일 검색 및 전송 Agent"
+    },
+    {
+      "parameters": {
+        "description": "사용자에게 이메일을 전송합니다.",
+        "workflowId": {
+          "__rl": true,
+          "value": "_BpnEx7Y_gYS5im6YiWAm",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/_BpnEx7Y_gYS5im6YiWAm",
+          "cachedResultName": "SendEmail"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        208
+      ],
+      "id": "41167a66-1684-4eae-afb1-f9e43d1c258f",
+      "name": "send_email"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "사용자 메일 검색 및 전송 Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_email": {
+      "ai_tool": [
+        [
+          {
+            "node": "사용자 메일 검색 및 전송 Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "search_email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "search_email",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "사용자 메일 검색 및 전송 Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send_email": {
+      "ai_tool": [
+        [
+          {
+            "node": "사용자 메일 검색 및 전송 Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "c64f1c42-647d-4155-ab85-ccaa6297f0f5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1cb4c94b85e06d010fc9bd4987344346559225ff459eb4009b5ebce8b8132f32"
+  },
+  "id": "bljCbMSWuoa-MfTc9SdKs",
+  "tags": []
+}
