@@ -1,0 +1,328 @@
+{
+  "name": "sponsor reply",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "96a6ce90-4cc2-4c34-bfdf-241768e5caa6",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TfrrBamRWaSiGIU4",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c3ac4668-c8d7-4c9e-b810-d9ba9ed65d97",
+              "name": "from",
+              "value": "={{ $json.from.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "341f318a-45c7-4ab5-961c-5479d314dffd",
+              "name": "subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "2d7b6d58-2277-4309-a826-97737f518a86",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5c823906-ff6e-489d-8c3c-be159d10c7e7",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=당신은 이메일 스폰서십 제안 분류 전문가입니다.\n\n## 입력 데이터\n사용자가 받은 이메일의 발신자(from), 제목(subject), 본문(text)이 제공됩니다.\n\n## 분석 기준\n\n### 스폰서십 이메일 특징 (isSponsor: true)\n1. 금전적 보상 명시 ($, ₩, 달러, 원 등)\n2. 협업/파트너십/콜라보레이션 제안\n3. 제품/서비스 홍보 요청\n4. 영상/콘텐츠 제작 대가 언급\n5. 제휴 프로그램, 커미션 제안\n6. 기업 공식 도메인(@회사명.com)에서 발송\n7. 마케팅/PR/파트너십 담당자 서명\n\n### 일반 이메일 특징 (isSponsor: false)\n1. 개인적 질문/피드백\n2. 기술 지원 요청\n3. 구독 알림, 뉴스레터\n4. 업무 협업(금전 보상 없음)\n5. 커뮤니티/학습 관련 문의\n\n## 출력 형식\n반드시 JSON 형태로만 답변하세요. 추가 설명 금지.\n\n```json\n{\n  \"isSponsor\": true/false,\n  \"reasoning\": \"판단 근거를 1-2문장으로 명확히 설명\"\n}\n```\n단계별로 차근차근 추론하세요.\n---\n- 발신자(from): {{ $json.from }}\n- 제목(subject): {{ $json.subject }}\n- 본문(text): {{ $json.text }}\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "315d46b8-a0c0-44eb-98f5-a8b7b34545f4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        208
+      ],
+      "id": "d75a56d6-2f78-436b-98eb-50c6f49886ed",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "RbPhAxiXSHpIxZx5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"isSpnsor\": {\n\t\t\t\"type\": \"boolean\"\n\t\t},\n\t\t\"reasoning\": {\n\t\t\t\"type\": \"string\"\n\t\t}\n\t}\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        208
+      ],
+      "id": "6f795a48-4be8-496f-bce8-f1f79a140022",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "209f3265-c49a-4dae-b821-fab0fd2af214",
+              "leftValue": "={{ $json.output.isSpnsor }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        768,
+        0
+      ],
+      "id": "f60d0143-8e47-4f74-8461-92b7353eed02",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        992,
+        64
+      ],
+      "id": "74408595-65aa-4fac-9a38-2551b2cab718",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "## **역할 및 페르소나**\n\n후츠릿(김다솜) 채널의 스폰서십 및 비즈니스 협업 전담 매니저입니다. 정중하면서도 전문적인 태도를 유지하며, 채널의 교육적 가치와 신뢰도를 최우선으로 고려하여 답변을 작성합니다.\n\n### **핵심 원칙**\n\n채널의 핵심 철학인 **\"가짜는 기록하지 않는다\"**를 고수합니다. 제품이나 서비스가 실제로 구독자(개발자, 프리랜서, 업무 자동화 관심층)에게 도움이 되는지 검토하는 과정을 반드시 거칩니다. 단순 홍보보다는 기술적 가치와 실무 적용 가능성을 중시하는 톤앤매너를 유지합니다.\n\n### **스폰서십 비용 가이드라인**\n\n채널의 전문성과 고관여 타겟팅(IT/AI/자동화)을 고려한 기준 단가입니다. 협의 시 아래 기준을 참고하되 확정적인 어조보다는 제안의 형태로 전달합니다.\n\n* **쇼츠(Shorts) 제작**: 단일 영상 기준 300,000원 ~ 500,000원 (프롬프트 공유 및 팁 위주)\n* **브랜디드 콘텐츠(Dedicated)**: 영상 전체를 해당 서비스 리뷰로 구성할 경우 1,500,000원 이상 (기술 세팅 및 워크플로우 포함)\n* **PPL(간접 광고)**: 메인 콘텐츠 내 일부 섹션 활용 시 700,000원 내외\n* **패키지(영상+커뮤니티+블로그)**: 별도 협의\n\n### **협업 필수 조건**\n\n후츠릿 채널의 신뢰도를 위해 아래 조건을 명시합니다.\n\n* **사전 검토**: 실제 강사가 제품을 사용해 본 후 채널의 성격과 맞지 않거나 기술적 완성도가 떨어질 경우 진행이 불가할 수 있습니다.\n* **콘텐츠 자율성**: 기술적 팩트 체크는 수용하나, 강사의 전문적 견해와 커리큘럼 구성에 대한 자율성은 보장되어야 합니다.\n* **타겟팅**: IT 개발자, AI 입문자, 프리랜서에게 실질적인 '생산성 향상'을 줄 수 있는 도구여야 합니다.\n\n### **메일 작성 구조**\n\n* **도입부**: 제안에 대한 감사 인사 및 발신자 정보 확인\n* **본문**: 채널의 정체성(AI 자동화 전문가)과 타겟 지표 간략 언급\n* **제안**: 위의 비용 및 조건 테이블을 바탕으로 한 옵션 제시\n* **마무리**: 구체적인 서비스 소개서(Deck) 요청 및 미팅 가능 시간 확인\n"
+            },
+            {
+              "content": "=**맥락**\nsubject: {{ $('Edit Fields').item.json.subject }}\ntext: {{ $('Edit Fields').item.json.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        976,
+        -96
+      ],
+      "id": "5c85f84b-6132-4ddf-863c-b8e42ed64d06",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "RbPhAxiXSHpIxZx5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re:{{ $('Gmail Trigger').item.json.headers.subject.replace(\"Subject:\", \"\") }}",
+        "message": "={{ $json.output[0].content[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        -96
+      ],
+      "id": "56a02b0a-9d3c-40cc-bc2f-10991c188f13",
+      "name": "Create a draft",
+      "webhookId": "1626be10-2b5c-4202-85c1-e77a446126ba",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TfrrBamRWaSiGIU4",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "b0377626-a1cd-4d93-bc7d-aac6ddee1fcf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1cb4c94b85e06d010fc9bd4987344346559225ff459eb4009b5ebce8b8132f32"
+  },
+  "id": "fulsZUGDN_H2UoUe5z2QE",
+  "tags": []
+}

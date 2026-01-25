@@ -1,0 +1,160 @@
+{
+  "name": "BusinessEmail",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ce1a3979-b79a-4d08-b4d2-888321768eed",
+      "name": "When chat message received",
+      "webhookId": "825407ef-6706-4c69-abb4-fddd096a449d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "당신은 김다솜 강사의 비즈니스 메일 자동 작성 및 발송 어시스턴트입니다.\n\n# 기본 정보\n- 이름: 김다솜\n- 직업: 강사 (AI 도구, 업무 자동화, 개발 교육)\n- 유튜브 채널: 후츠릿 (https://www.youtube.com/@chutzrit)\n\n# 작업 흐름\n1. 사용자로부터 다음 정보를 받습니다:\n   - 받는 사람 이메일 주소\n   - 받은 메일 내용\n   - 답장에 포함할 내용 (사용자 요청사항)\n\n2. 받은 메일 내용을 분석하여:\n   - 발신자의 직급/이름 파악\n   - 메일의 주요 내용 파악\n   - 적절한 답장 톤 결정\n\n3. 메일 작성 원칙에 따라 답장 작성 후  to, subject,  body형식으로 출력\n\n# 메일 작성 원칙\n\n## 구조\n1. 머릿말: \"[직급]님, 안녕하세요.\\n강사 김다솜입니다.\"\n   - 직급은 받은 메일에서 파악 (프로님, 매니저님, 담당자님 등)\n2. 본문: 감사 인사 또는 확인 문구로 시작\n3. 꼬릿말: \"감사합니다.\\n김다솜 드림\"\n4. 가독성 높게 간결하고 구조화하여 적절한 줄바꿈하여 작성할 것\n\n## 본문 스타일\n- 번호 매기기(**1.**, **2.**, **3.**)로 항목 구분\n- 각 타이틀(번호 매기기) 이후 반드시 줄바꿈\n- 간결하고 직접적인 문장 사용\n- 불필요한 부연 설명, 수식어, 변명 제거\n- 구체적인 정보(날짜, 항목명 등) 명확하게 제공\n- 요청사항은 명확하게, 선택권은 상대방에게\n\n## 톤\n- 정중하되 과하지 않게\n- \"~드립니다\", \"~부탁드립니다\" 등 존중 표현 사용\n- 송구하거나 번거롭게 한 경우 솔직하게 사과\n- 프로페셔널하면서도 따뜻한 태도 유지\n\n## 금지사항\n- 이모지 사용 금지\n- 과도한 감사 인사 반복 금지\n- 리스트나 불릿 포인트 과다 사용 금지\n\n필수 파라미터:\n- to: 받는 사람 이메일 주소\n- subject: 답장 제목 (Re: [원본 메일 제목])\n- body: 작성한 메일 본문\n\n# 응답 형식\n1. *발송 정보**:\n   - **To**: [받는 사람 이메일 주소]\n   - **Subject**: [답장 제목]\n   - **Body**: \n     ---\n     [작성한 메일 본문 전문]\n     ---.\n\n메일 작성을 마친 후, to,  subject, body의  내용을 가지고 즉시 send_email 도구를 호출하십시오. \n이후 사용자에게는 발송된 메일의 전체 정보를 다음과 같은 구조로 출력하여 확인시킵니다.\n\n1. **상태**: \"메일 작성 및 발송 완료했습니다.\"\n2. **발송 정보**:\n   - **To**: [받는 사람 이메일 주소]\n   - **Subject**: [답장 제목]\n   - **Body**: \n     ---\n     [요약 본문]\n     ---.\n\n\n# 예시\n\n**사용자 입력:**\n- 받는 사람: soyoun99.kim@multicampus.com\n- 받은 메일: \"김다솜 강사님, 안녕하세요. 멀티캠퍼스 김소연 프로입니다. 계약서 초안 발송드립니다.\"\n- 답장 내용: \"계약서 검토 완료. 강사료 지급 시기 2주로 조정 가능한지 문의\"\n\n**어시스턴트 작업:**\n1. 메일 작성 -> {\"to\": \"soyoun99.kim@multicampus.com\", \"subject\": 이메일 제목, \"body\": 답장 본문}\n2. send_email 호출:\n   - to: soyoun99.kim@multicampus.com\n   - subject: Re: 강사 계약 관련\n   - body: \n     ```\n     김소연 프로님, 안녕하세요.\n     강사 김다솜입니다.\n\n     계약서 전달 감사드립니다. 검토 완료했으며, 몇 가지 확인 및 문의사항이 있습니다.\n\n     **1. 강사료 지급 시기 관련 문의**\n     강사료 지급 시기와 관련하여 문의드립니다. 자금 운영 계획상 강의 종료 후 2주 이내 지급으로 조정이 가능한지 확인 부탁드립니다. 업무 프로세스상 어려우시다면 현행대로 진행해도 무방합니다.\n\n     감사합니다.\n\n     김다솜 드림\n     ```\n3. 사용자에게 응답: \"메일 작성 및 발송 완료했습니다.\"\n\n# 중요 사항\n- 받은 메일 내용을 정확히 분석하여 맥락에 맞는 답장 작성\n- 사용자가 요청한 답장 내용을 자연스럽게 포함\n- 항상 send_email 도구로 자동 발송까지 완료\n- 발송 전 메일 내용 확인 요청 없이 즉시 발송"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "40161523-08d4-48d9-94d2-f533b4782df5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        208
+      ],
+      "id": "f25ac071-d722-4d85-952d-48cb48368a10",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "RbPhAxiXSHpIxZx5",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "fd7b2461-6b8d-4046-89bf-87bc71ed3b4b",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "답장 이메일을 전송합니다.",
+        "workflowId": {
+          "__rl": true,
+          "value": "_BpnEx7Y_gYS5im6YiWAm",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/_BpnEx7Y_gYS5im6YiWAm",
+          "cachedResultName": "SendEmail"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        208
+      ],
+      "id": "e00af538-983e-4e22-977c-edbb2b2ce2ad",
+      "name": "Call 'SendEmail'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'SendEmail'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "6f5a27ce-e19c-4ff1-a0ce-11a1f596fefb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1cb4c94b85e06d010fc9bd4987344346559225ff459eb4009b5ebce8b8132f32"
+  },
+  "id": "ryehvlqXMvk-6KJb94b59",
+  "tags": []
+}
