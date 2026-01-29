@@ -1,0 +1,65 @@
+{
+  "name": "Webhook trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "user",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f580f2f6-08ff-4c04-93e0-1f1e959d5fad",
+      "name": "Webhook",
+      "webhookId": "0a876190-0cd9-48a5-919b-46230dd26e74"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"message\": \"hello {{ $json.body.name }}\"\n}",
+        "options": {
+          "responseCode": "={{ \n  (() => {\n    const name = $json.body.name;\n    return name === \"\" ? 400 : 200\n  })()\n}}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f2ab0031-e645-468d-811b-05230f59efe5",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "7ad0299c-f889-401d-831c-5fa70a6a75eb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1cb4c94b85e06d010fc9bd4987344346559225ff459eb4009b5ebce8b8132f32"
+  },
+  "id": "ujp7omK_BG0D2f77L6hmW",
+  "tags": []
+}
